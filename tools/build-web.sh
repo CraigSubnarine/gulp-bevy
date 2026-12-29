@@ -2,7 +2,7 @@
 # Builds the browser version into dist/. Needs: the wasm32 target, wasm-bindgen 0.2.131 and (optional) wasm-opt.
 set -e
 cd "$(dirname "$0")/.."
-cargo build --release --target wasm32-unknown-unknown
+cargo build --release --target wasm32-unknown-unknown ${FEATURES:+--features "$FEATURES"}
 rm -rf dist && mkdir -p dist
 "${WASM_BINDGEN:-wasm-bindgen}" --target web --no-typescript --out-dir dist target/wasm32-unknown-unknown/release/gulp.wasm
 if command -v "${WASM_OPT:-wasm-opt}" >/dev/null; then

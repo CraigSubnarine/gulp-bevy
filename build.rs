@@ -18,7 +18,7 @@ fn main() {
         list.sort();
         list.iter().map(|p| format!("    ({:?}, include_bytes!({p:?})),\n", format!("{prefix}{}", p.file_name().unwrap().to_string_lossy()))).collect::<String>()
     };
-    let art: String = ["fish", "rocks", "spikes"].iter().map(|d| pictures(&format!("assets/{d}"), &format!("{d}/"))).collect();
+    let art: String = ["fish", "rocks", "spikes", "things", "back", "icons"].iter().map(|d| pictures(&format!("assets/{d}"), &format!("{d}/"))).collect();
     let list = format!(
         "pub const ART: &[(&str, &[u8])] = &[\n{art}];\npub const MY_ART: &[(&str, &[u8])] = &[\n{}];\n",
         pictures("my-art", "")

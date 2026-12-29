@@ -4,17 +4,18 @@ use std::time::Duration;
 
 use crate::{
     controls::Controls,
-    fish::{self, FishMaterial},
-    game::{self, Phase, Prey, Rules, Run, View},
-    hud,
-    rules::Data,
-    sea::{self, Circles},
+    fish::FishMaterial,
+    game::{self, Phase, Prey, Rules, Run},
+    moray::{Boss, Mode},
+    hazards::{Falling, Gull, Mine},
+    reef::Shard,
 };
 
 // Swim at the best meal nearby, away from anything that can eat you, and not below your depth.
-fn steer(rules: Res<Rules>, run: Res<Run>, me: Query<&Transform, With<game::Me>>, prey: Query<(&Prey, &Transform)>, mut controls: ResMut<Controls>) {
+fn steer(rules: Res<Rules>, run: Res<Run>, me: Query<&Transform, With<game::Me>>, prey: Query<(&Prey, &Transform)>, dangers: Query<&Transform, Or<(With<Mine>, With<Falling>)>>, gulls: Query<&Transform, With<Gull>>, mut controls: ResMut<Controls>) {
     *controls = Controls::default();
     controls.tap = run.phase == Phase::Over;
+    controls.pause = run.phase == Phase::Tree && run.clock > 0.3; // shuts the skill tree
     let Ok(me) = me.single() else { return };
     let at = me.translation.truncate();
     let floor = rules.0.y_at(rules.0.safe_depth(run.size));
@@ -32,6 +33,17 @@ fn steer(rules: Res<Rules>, run: Res<Run>, me: Query<&Transform, With<game::Me>>
             }
         }
     }
+    for t in &dangers {
+        let to = t.translation.truncate() - at;
+        let d = to.length().max(1.0);
+        if d < 320.0 {
+            away -= to / d * (320.0 - d) / 60.0;
+        }
+    }
+    // A seabird overhead: get down and out from under it.
+    for t in &gulls {
+        away += Vec2::new(if t.translation.x > at.x { -2.0 } else { 2.0 }, -4.0);
+    }
     let home = Vec2::new(-at.x.signum() * 0.2, if at.y < floor { 1.0 } else { -0.2 });
     let way = goal.map_or(home, |g| g.1) + away * 2.0 + if at.y < floor { Vec2::Y } else { Vec2::ZERO };
     controls.set_keys(way.normalize_or_zero());
@@ -45,17 +57,10 @@ fn app() -> App {
         .init_asset::<Image>()
         .init_asset::<ColorMaterial>()
         .init_asset::<FishMaterial>()
-        .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_millis(50)))
-        .insert_resource(Rules(Data::load()))
-        .init_resource::<Controls>()
-        .init_resource::<Run>()
-        .init_resource::<View>()
-        .init_resource::<Circles>()
-        .add_systems(Startup, (game::setup_camera, fish::load, sea::build, hud::build))
-        .add_systems(
-            Update,
-            (steer, game::menu, game::restart, game::swim_player, game::swim_prey, game::collide, game::tend, fish::pose, game::follow, sea::effects, sea::safe_line, hud::show).chain(),
-        );
+        .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_millis(50)));
+    app.init_resource::<UiScale>();
+    crate::set_up(&mut app);
+    app.add_systems(Update, (steer, crate::frame()).chain());
     app.world_mut().spawn((Window { resolution: (1000, 700).into(), ..default() }, PrimaryWindow));
     app
 }
@@ -78,7 +83,7 @@ fn a_bot_can_grow_through_the_reef() {
         let run = app.world().resource::<Run>();
         if run.phase == Phase::Over && was != Phase::Over {
             deaths += 1;
-            println!("died at size {} by a {}", run.size, run.eaten_by);
+            println!("died at size {}: {}", run.size, run.eaten_by);
         }
         was = run.phase;
         best = best.max(run.size);
@@ -117,4 +122,104 @@ fn being_eaten_ends_the_run_and_a_tap_starts_again() {
     }
     assert_eq!(&seen[..3], &[Phase::Dying, Phase::Over, Phase::Playing]);
     assert_eq!(app.world().resource::<Run>().score, 0);
+}
+
+fn place(app: &mut App, to: Vec2) {
+    let w = app.world_mut();
+    let mut me = w.query_filtered::<&mut Transform, With<game::Me>>().single_mut(w).unwrap();
+    me.translation = to.extend(me.translation.z);
+}
+
+fn frames(app: &mut App, n: usize) {
+    for _ in 0..n {
+        app.update();
+    }
+}
+
+// The end of the reef: collect the five shards, bite the Moray's tail until it gives up, and the portal opens.
+#[test]
+fn five_shards_and_the_moray_finish_the_reef() {
+    let mut app = app();
+    app.world_mut().resource_mut::<Time<Virtual>>().set_max_delta(Duration::from_millis(100));
+    // Steering would fight the teleporting below.
+    frames(&mut app, 5);
+    app.world_mut().resource_mut::<Run>().size = 12;
+    for _ in 0..5 {
+        app.world_mut().resource_mut::<Run>().safe = 30.0;
+        let w = app.world_mut();
+        let Some(at) = w.query::<(&Shard, &Transform)>().iter(w).map(|(_, t)| t.translation.truncate()).next() else { break };
+        place(&mut app, at);
+        frames(&mut app, 1);
+    }
+    assert_eq!(app.world().resource::<Run>().shard_count(), 5);
+    let mut bites = 0;
+    for _ in 0..20 * 120 {
+        if app.world().resource::<Run>().phase == Phase::Won {
+            break;
+        }
+        app.world_mut().resource_mut::<Run>().safe = 30.0;
+        let lair = {
+            let w = app.world();
+            crate::reef::lair(w.resource::<Rules>(), w.resource::<Run>())
+        };
+        let boss = app.world().resource::<Boss>().moray.as_ref().map(|m| (m.mode, m.at, m.heading, m.hp));
+        let goal = match boss {
+            Some((Mode::Out, at, heading, hp)) => {
+                bites = 6 - hp;
+                at - heading * app.world().resource::<Rules>().0.apex.size * 200.0 * 0.4
+            }
+            _ => lair + Vec2::new(900.0, 300.0),
+        };
+        place(&mut app, goal);
+        frames(&mut app, 1);
+    }
+    let run = app.world().resource::<Run>();
+    println!("bites seen {bites}, phase {:?}, apex done {}, score {}", run.phase, run.apex_done, run.score);
+    assert_eq!(run.phase, Phase::Won);
+}
+
+// Growing earns a skill point, the tree opens, a skill can be bought, and both bonus rounds start and end.
+#[test]
+fn skills_and_bonus_rounds() {
+    let mut app = app();
+    frames(&mut app, 5);
+    {
+        let mut run = app.world_mut().resource_mut::<Run>();
+        run.size = 4;
+        run.belly = 1000.0;
+        run.safe = 500.0;
+    }
+    let mut seen = vec![];
+    for _ in 0..20 * 80 {
+        app.world_mut().resource_mut::<Run>().safe = 500.0;
+        app.update();
+        let run = app.world().resource::<Run>();
+        let now = (run.phase, run.bonus.as_ref().map(|b| b.kind));
+        if seen.last() != Some(&now) {
+            seen.push(now);
+        }
+        if run.phase == Phase::Tree && run.owned.is_empty() {
+            let w = app.world_mut();
+            w.resource_scope(|w, rules: Mut<Rules>| assert!(w.resource_mut::<Run>().learn(&rules.0, "camouflage")));
+        }
+    }
+    println!("{seen:?}");
+    assert_eq!(app.world().resource::<Run>().owned, ["camouflage"]);
+    assert!(seen.contains(&(Phase::Tree, None)));
+    assert!(seen.contains(&(Phase::Playing, Some("feast"))));
+    assert_eq!(app.world().resource::<Run>().bonus.as_ref().map(|b| b.kind), None);
+    {
+        let mut run = app.world_mut().resource_mut::<Run>();
+        run.size = 8;
+        run.meter = 0.0;
+        run.belly = 1000.0;
+        run.safe = 500.0;
+    }
+    let mut raced = false;
+    for _ in 0..20 * 60 {
+        app.update();
+        raced |= app.world().resource::<Run>().bonus.as_ref().is_some_and(|b| b.kind == "race");
+    }
+    assert!(raced);
+    assert!(app.world().resource::<Run>().bonus.is_none());
 }

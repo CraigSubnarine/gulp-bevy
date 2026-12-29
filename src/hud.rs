@@ -2,9 +2,14 @@
 use bevy::prelude::*;
 
 use crate::{
-    controls::{boost_centre, Controls, BOOST_R, STICK_R},
+    art::Pictures,
+    controls::{boost_centre, suck_centre, Controls, BOOST_R, SKILLS_TOP, STICK_R, SUCK_R},
     fish::Art,
-    game::{Phase, Rules, Run},
+    game::{Phase, Rules, Run, View},
+    hazards::Hazards,
+    moray::{Boss, Mode},
+    reef::{self, Shard},
+    rules::PICKUPS,
 };
 
 #[derive(Component, Clone, Copy, PartialEq)]
@@ -18,7 +23,16 @@ pub enum Part {
     Danger,
     Cover,
     Banner,
+    Suck,
+    Skills,
+    Health,
+    HealthLeft,
+    Mark(usize),
 }
+
+/// The arrow at the edge of the sea that points the way.
+#[derive(Component)]
+pub struct Arrow;
 
 #[derive(Component, Clone, Copy)]
 pub enum Words {
@@ -30,6 +44,9 @@ pub enum Words {
     CoverTitle,
     CoverText,
     Frames,
+    Extras,
+    Timer,
+    Skills,
 }
 
 #[derive(Component)]
@@ -65,7 +82,7 @@ fn boxed(left: Val, top: Val, width: Val, height: Val, fill: Color, round: bool)
     )
 }
 
-pub fn build(mut commands: Commands) {
+pub fn build(mut commands: Commands, pictures: Res<Pictures>) {
     let white = Color::WHITE;
     // Top left: score, size, meter, food chain.
     commands.spawn((
@@ -80,6 +97,7 @@ pub fn build(mut commands: Commands) {
                 children![(Node { width: percent(0), height: percent(100), ..default() }, BackgroundColor(Color::srgb_u8(0xff, 0x9f, 0x2e)), Part::Meter)],
             ),
             (Node { column_gap: px(8), margin: UiRect::top(px(4)), ..default() }, Chain),
+            words(Words::Extras, 14.0, white),
             words(Words::Combo, 20.0, Color::srgb(1.0, 0.88, 0.4)),
         ],
     ));
@@ -99,6 +117,40 @@ pub fn build(mut commands: Commands) {
             (boxed(px(-3), percent(0), px(16), px(16), white, true), Part::DepthYou),
         ],
     ));
+    for i in 0..data_shards() {
+        commands.spawn((boxed(px(20), percent(42), px(8), px(8), Color::srgb_u8(0xff, 0xd2, 0x3b), true), Visibility::Hidden, Part::Mark(i)));
+    }
+    // Suck, above boost; the skills button under pause.
+    commands.spawn((
+        boxed(px(0), px(0), px(SUCK_R * 2.0), px(SUCK_R * 2.0), INK, true),
+        Visibility::Hidden,
+        Part::Suck,
+        children![(Text::new("SUCK"), TextFont { font_size: FontSize::Px(13.0), ..default() }, TextColor(white))],
+    ));
+    commands
+        .spawn((boxed(Val::Auto, px(SKILLS_TOP), px(90), px(36), Color::srgba(0.1, 0.55, 0.35, 0.9), true), Visibility::Hidden, Part::Skills, children![words(Words::Skills, 14.0, white)]))
+        .entry::<Node>()
+        .and_modify(|mut n| n.right = px(10));
+    // Bonus round clock, and the Moray's health.
+    commands.spawn((
+        Node { position_type: PositionType::Absolute, width: percent(100), top: px(126), justify_content: JustifyContent::Center, ..default() },
+        children![words(Words::Timer, 24.0, white)],
+    ));
+    commands.spawn((
+        Node { position_type: PositionType::Absolute, width: percent(100), top: px(126), flex_direction: FlexDirection::Column, align_items: AlignItems::Center, row_gap: px(4), ..default() },
+        Visibility::Hidden,
+        Part::Health,
+        children![
+            (Text::new("GIANT MORAY"), TextFont { font_size: FontSize::Px(15.0), ..default() }, TextColor(white), TextShadow::default()),
+            (
+                Node { width: px(200), height: px(12), border: UiRect::all(px(2)), border_radius: BorderRadius::MAX, overflow: Overflow::clip(), ..default() },
+                BackgroundColor(INK),
+                BorderColor::all(white),
+                children![(Node { width: percent(100), height: percent(100), ..default() }, BackgroundColor(Color::srgb_u8(0xff, 0x4d, 0x4d)), Part::HealthLeft)],
+            ),
+        ],
+    ));
+    commands.spawn((Sprite { image: pictures.get("icons/arrow"), custom_size: Some(Vec2::ONE), color: Color::srgb_u8(0xff, 0xd2, 0x3b), ..default() }, Transform::from_xyz(0.0, 0.0, 9.5), Visibility::Hidden, Arrow));
     commands.spawn((
         Node { position_type: PositionType::Absolute, width: percent(100), height: percent(100), border: UiRect::all(px(12)), ..default() },
         BorderColor::all(Color::srgba(1.0, 0.1, 0.05, 0.7)),
@@ -131,6 +183,10 @@ pub fn build(mut commands: Commands) {
         Part::Cover,
         children![words(Words::CoverTitle, 46.0, Color::srgb(1.0, 0.88, 0.4)), words(Words::CoverText, 20.0, white)],
     ));
+}
+
+fn data_shards() -> usize {
+    5
 }
 
 // The food chain: what feeds you now, your own size, and what can eat you.
@@ -173,16 +229,23 @@ pub fn show(
     art: Res<Art>,
     run: Res<Run>,
     controls: Res<Controls>,
+    (view, boss, hazards): (Res<View>, Res<Boss>, Option<Res<Hazards>>),
+    shards: Query<(&Shard, &Transform), Without<Arrow>>,
+    arrow: Single<(&mut Transform, &mut Visibility), (With<Arrow>, Without<crate::game::Me>)>,
     window: Single<&Window>,
-    player: Query<&Transform, With<crate::game::Me>>,
+    player: Query<&Transform, (With<crate::game::Me>, Without<Arrow>)>,
     row: Single<Entity, With<Chain>>,
-    mut parts: Query<(&Part, &mut Node, &mut Visibility, Option<&mut BackgroundColor>)>,
+    mut parts: Query<(&Part, &mut Node, &mut Visibility, Option<&mut BackgroundColor>), Without<Arrow>>,
     mut texts: Query<(&Words, &mut Text)>,
-    mut shown: Local<(i32, u32)>,
-    mut frames: Local<(u32, f32, f32, String)>,
+    (mut shown, mut frames): (Local<(i32, u32)>, Local<(u32, f32, f32, String)>),
 ) {
     let data = &rules.0;
-    let y = player.iter().next().map_or(0.0, |t| t.translation.y);
+    let at = player.iter().next().map_or(Vec2::ZERO, |t| t.translation.truncate());
+    let y = at.y;
+    let playing = run.phase == Phase::Playing;
+    let won = run.phase == Phase::Won;
+    // Its health shows while you're anywhere near its rock.
+    let moray = boss.moray.as_ref().filter(|m| m.mode != Mode::Lurk && playing && at.distance(reef::lair(&rules, &run)) < 2400.0);
     let narrow = window.width() < 500.0;
     let see = |on: bool| if on { Visibility::Inherited } else { Visibility::Hidden };
     let over = run.phase == Phase::Over;
@@ -200,6 +263,7 @@ pub fn show(
                 }
             }
             Part::Boost => {
+                *seen = see(playing);
                 place(&mut node, boost_centre(&window), BOOST_R);
                 if let Some(mut fill) = fill {
                     fill.0 = if run.charge >= 1.0 { Color::srgba(0.95, 0.55, 0.1, 0.85) } else { Color::srgba(0.0, 0.1, 0.25, 0.3 + 0.3 * run.charge) };
@@ -212,11 +276,79 @@ pub fn show(
                 node.margin = UiRect::top(px(-8));
             }
             Part::Danger => *seen = see(run.deep && run.phase == Phase::Playing && (time.elapsed_secs() * 2.5) % 1.0 < 0.75),
-            Part::Cover => *seen = see(over || run.phase == Phase::Paused),
-            Part::Banner => *seen = see(run.banner.2 > 0.0 && run.phase == Phase::Playing),
+            Part::Cover => *seen = see(over || won || run.phase == Phase::Paused),
+            Part::Banner => *seen = see(run.banner.2 > 0.0 && playing),
+            Part::Suck => {
+                *seen = see(playing);
+                place(&mut node, suck_centre(&window), SUCK_R);
+                if let Some(mut fill) = fill {
+                    let charge = hazards.as_ref().map_or(0.0, |h| h.suck_charge);
+                    fill.0 = if charge >= 1.0 { Color::srgba(0.1, 0.6, 0.75, 0.85) } else { Color::srgba(0.0, 0.1, 0.25, 0.3 + 0.3 * charge) };
+                }
+            }
+            Part::Skills => *seen = see(playing && run.points > 0 && run.bonus.is_none()),
+            Part::Health => *seen = see(moray.is_some()),
+            Part::HealthLeft => node.width = percent(moray.map_or(0.0, |m| m.hp as f32 / m.max as f32 * 100.0)),
+            Part::Mark(i) => {
+                let shard = shards.iter().find(|(s, _)| s.0 == *i);
+                *seen = see(shard.is_some());
+                if let Some((_, t)) = shard {
+                    node.top = percent(42.0 + 34.0 * data.depth_at(t.translation.y));
+                    node.margin = UiRect::top(px(-4));
+                }
+            }
         }
     }
-    let combo = if run.combo_time > 0.0 && run.combo > 1 { format!("x{}", run.combo.min(data.combo_max)) } else { String::new() };
+    // The way to the Moray's rock while it waits, then to the nearest shard once it's beaten (or with Shard Sense).
+    let lurking = boss.moray.as_ref().is_some_and(|m| m.mode == Mode::Lurk);
+    let target = if !playing || run.bonus.is_some() {
+        None
+    } else if lurking {
+        Some(reef::lair(&rules, &run))
+    } else if run.stats.shard_sense || run.apex_done {
+        shards.iter().map(|(_, t)| t.translation.truncate()).min_by(|a, b| a.distance(at).total_cmp(&b.distance(at)))
+    } else {
+        None
+    };
+    let (mut pointer, mut pointing) = arrow.into_inner();
+    let half = view.size() / 2.0;
+    let off = target.map(|t| t - view.centre()).filter(|d| d.x.abs() > half.x || d.y.abs() > half.y);
+    *pointing = see(off.is_some());
+    if let Some(d) = off {
+        let size = view.size().y * 0.055;
+        let k = ((half.x - size) / d.x.abs().max(1.0)).min((half.y * 0.6) / d.y.abs().max(1.0));
+        pointer.translation = (view.centre() + d * k).extend(9.5);
+        pointer.rotation = Quat::from_rotation_z(d.to_angle());
+        pointer.scale = Vec3::splat(size * (1.0 + (time.elapsed_secs() * 6.0).sin() * 0.12));
+    }
+    let mut extras = vec![];
+    if run.shard_count() > 0 || run.apex_done {
+        extras.push(format!("shards {}/{}", run.shard_count(), data.shards_per_zone));
+    }
+    if run.pearls > 0 {
+        extras.push(format!("pearls {}", run.pearls));
+    }
+    if run.shields > 0 {
+        extras.push(format!("shields {}", run.shields));
+    }
+    if run.lives > 0 {
+        extras.push(format!("lives {}", run.lives));
+    }
+    if run.gulps > 0 {
+        extras.push(format!("gulps {}", run.gulps));
+    }
+    let mut extras = extras.join("  ");
+    if let Some((kind, left)) = run.power
+        && PICKUPS.contains(&kind)
+    {
+        extras = format!("{extras}  {} {}s", data.pickups.kinds[kind].name, left.ceil());
+    }
+    let timer = match &run.bonus {
+        Some(b) if b.kind == "race" => format!("{:.1}s   ring {}/{}", b.left.max(0.0), b.next, b.gates.len()),
+        Some(b) => format!("{:.0}s   {} gulped", b.left.max(0.0).ceil(), b.eaten),
+        None => String::new(),
+    };
+    let combo = if run.combo_time > 0.0 && run.combo > 1 { format!("x{}", run.combo.min(run.stats.combo_max)) } else { String::new() };
     // Frames a second, averaged over half a second.
     frames.0 += 1;
     frames.1 += time.delta_secs();
@@ -232,13 +364,18 @@ pub fn show(
             Words::Combo => combo.clone(),
             Words::Title => run.banner.0.clone(),
             Words::Sub => run.banner.1.clone(),
-            Words::CoverTitle => if over { "GULPED!".into() } else { "PAUSED".into() },
+            Words::CoverTitle => if over { "GULPED!".into() } else if won { "REEF FINISHED!".into() } else { "PAUSED".into() },
             Words::CoverText => if over {
-                format!("Eaten by a {}\nSize {} of {}  -  {} points\n\nTap or press Space to play again", run.eaten_by, run.size, data.stage.sizes, run.score)
+                format!("{}\nSize {} of {}  -  {} points\n\nTap or press Space to play again", run.eaten_by, run.size, data.stage.sizes, run.score)
+            } else if won {
+                format!("All {} shards: the portal is open.\nThe Kelp Forest comes next.\n\n{} points\n\nTap or press Space to play again", data.shards_per_zone, run.score)
             } else {
-                "Tap or press P to carry on\n\nDrag to swim, or use the mouse, arrows or WASD.\nBOOST button or Space for a burst of speed".into()
+                "Tap or press P to carry on\n\nDrag to swim, or use the mouse, arrows or WASD.\nBOOST or Space: a burst of speed\nSUCK or E: pull your dinner in".into()
             },
             Words::Frames => frames.3.clone(),
+            Words::Extras => extras.clone(),
+            Words::Timer => timer.clone(),
+            Words::Skills => format!("SKILLS ({})", run.points),
         };
         if text.0 != new {
             text.0 = new;

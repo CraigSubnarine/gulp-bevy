@@ -5,6 +5,13 @@ use crate::game::{Phase, Run};
 
 pub const STICK_R: f32 = 56.0;
 pub const BOOST_R: f32 = 44.0;
+pub const SUCK_R: f32 = 32.0;
+
+/// The skills button: under the pause button.
+pub const SKILLS_TOP: f32 = 62.0;
+fn on_skills(window: &Window, at: Vec2) -> bool {
+    at.x > window.width() - 100.0 && at.y > SKILLS_TOP && at.y < SKILLS_TOP + 36.0
+}
 
 #[derive(Resource, Default)]
 pub struct Controls {
@@ -13,6 +20,9 @@ pub struct Controls {
     keys: Vec2,
     mouse: Option<Vec2>, // where the pointer is, in the sea
     pub boost: bool,
+    pub suck: bool,
+    /// The key that opens the skill tree.
+    pub skills: bool,
     pub pause: bool,
     /// A tap or click anywhere, or Enter.
     pub tap: bool,
@@ -43,6 +53,9 @@ impl Controls {
 pub fn boost_centre(window: &Window) -> Vec2 {
     Vec2::new(window.width() - 18.0 - BOOST_R, window.height() - 34.0 - BOOST_R)
 }
+pub fn suck_centre(window: &Window) -> Vec2 {
+    boost_centre(window) - Vec2::new(0.0, BOOST_R + SUCK_R + 16.0)
+}
 fn on_pause(window: &Window, at: Vec2) -> bool {
     at.x > window.width() - 64.0 && at.y < 64.0
 }
@@ -59,14 +72,16 @@ pub fn read(
     mut moved: MessageReader<CursorMoved>,
 ) {
     let c = &mut *controls;
-    (c.boost, c.pause, c.tap) = (false, false, false);
+    (c.boost, c.suck, c.skills, c.pause, c.tap) = (false, false, false, false, false);
     let held = |a, b| keys.pressed(a) || keys.pressed(b);
     let axis = |plus: bool, minus: bool| plus as i8 as f32 - minus as i8 as f32;
     c.keys = Vec2::new(
         axis(held(KeyCode::ArrowRight, KeyCode::KeyD), held(KeyCode::ArrowLeft, KeyCode::KeyA)),
         axis(held(KeyCode::ArrowUp, KeyCode::KeyW), held(KeyCode::ArrowDown, KeyCode::KeyS)),
     );
-    c.boost |= keys.just_pressed(KeyCode::Space) || keys.just_pressed(KeyCode::ShiftLeft);
+    c.boost |= keys.just_pressed(KeyCode::Space);
+    c.suck |= keys.just_pressed(KeyCode::KeyE) || keys.just_pressed(KeyCode::ShiftLeft);
+    c.skills |= keys.just_pressed(KeyCode::KeyK);
     c.pause |= keys.just_pressed(KeyCode::Escape) || keys.just_pressed(KeyCode::KeyP);
     c.tap |= keys.just_pressed(KeyCode::Enter);
     let playing = run.phase == Phase::Playing;
@@ -78,6 +93,10 @@ pub fn read(
             c.pause = true;
         } else if playing && at.distance(boost_centre(&window)) < BOOST_R + 14.0 {
             c.boost = true;
+        } else if playing && at.distance(suck_centre(&window)) < SUCK_R + 10.0 {
+            c.suck = true;
+        } else if playing && on_skills(&window, at) {
+            c.skills = true;
         } else {
             c.tap = true;
             if c.finger.is_none() {
@@ -89,6 +108,8 @@ pub fn read(
         c.finger = touches.get_pressed(id).map(|t| (id, start, t.position()));
     }
 
+    c.suck |= playing && buttons.just_pressed(MouseButton::Right);
+
     let pointer = window.cursor_position();
     let (camera, eye) = *camera;
     if moved.read().count() > 0 || c.mouse.is_some() {
@@ -99,6 +120,10 @@ pub fn read(
     {
         if on_pause(&window, p) {
             c.pause = true;
+        } else if playing && p.distance(suck_centre(&window)) < SUCK_R + 6.0 {
+            c.suck = true;
+        } else if playing && on_skills(&window, p) {
+            c.skills = true;
         } else {
             c.tap = true;
             c.boost |= playing;

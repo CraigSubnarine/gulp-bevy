@@ -1,4 +1,1080 @@
 {
+ "sizes": {
+  "things/oyster-closed": [
+   1.3,
+   1.2,
+   0,
+   0.45
+  ],
+  "things/oyster-empty": [
+   1.3,
+   1.2,
+   0,
+   0.45
+  ],
+  "things/oyster-white": [
+   1.3,
+   1.2,
+   0,
+   0.45
+  ],
+  "things/oyster-black": [
+   1.3,
+   1.2,
+   0,
+   0.45
+  ],
+  "things/pickup-shock": [
+   128,
+   128,
+   0,
+   0
+  ],
+  "things/pickup-shrink": [
+   128,
+   128,
+   0,
+   0
+  ],
+  "things/pickup-rush": [
+   128,
+   128,
+   0,
+   0
+  ],
+  "things/pickup-shield": [
+   128,
+   128,
+   0,
+   0
+  ],
+  "things/pickup-life": [
+   128,
+   128,
+   0,
+   0
+  ],
+  "things/shard": [
+   192,
+   192,
+   0,
+   0
+  ],
+  "things/wreck": [
+   2450,
+   800,
+   -75,
+   360
+  ],
+  "things/lair": [
+   1520,
+   1100,
+   0,
+   350
+  ],
+  "things/moray": [
+   1.24,
+   0.62,
+   0,
+   0
+  ],
+  "things/moray-open": [
+   1.24,
+   0.62,
+   0,
+   0
+  ],
+  "things/mine": [
+   200,
+   420,
+   0,
+   -110
+  ],
+  "things/falling": [
+   180,
+   180,
+   0,
+   0
+  ],
+  "things/warning": [
+   140,
+   120,
+   0,
+   0
+  ],
+  "things/bug": [
+   120,
+   115,
+   -15,
+   2.5
+  ],
+  "things/gull-up": [
+   250,
+   245,
+   0,
+   2.5
+  ],
+  "things/gull-down": [
+   250,
+   245,
+   0,
+   2.5
+  ],
+  "things/gull-dive": [
+   250,
+   245,
+   0,
+   2.5
+  ],
+  "back/branch0": [
+   330,
+   270,
+   0,
+   135
+  ],
+  "back/branch1": [
+   330,
+   270,
+   0,
+   135
+  ],
+  "back/branch2": [
+   330,
+   270,
+   0,
+   135
+  ],
+  "back/brain0": [
+   220,
+   100,
+   0,
+   50
+  ],
+  "back/brain1": [
+   220,
+   100,
+   0,
+   50
+  ],
+  "back/brain2": [
+   220,
+   100,
+   0,
+   50
+  ],
+  "back/tube0": [
+   190,
+   180,
+   0,
+   90
+  ],
+  "back/tube1": [
+   190,
+   180,
+   0,
+   90
+  ],
+  "back/tube2": [
+   190,
+   180,
+   0,
+   90
+  ],
+  "back/fan0": [
+   300,
+   170,
+   0,
+   85
+  ],
+  "back/fan1": [
+   300,
+   170,
+   0,
+   85
+  ],
+  "back/fan2": [
+   300,
+   170,
+   0,
+   85
+  ],
+  "back/weed0": [
+   200,
+   240,
+   0,
+   120
+  ],
+  "back/weed1": [
+   200,
+   240,
+   0,
+   120
+  ],
+  "back/weed2": [
+   200,
+   240,
+   0,
+   120
+  ],
+  "back/anemone0": [
+   170,
+   110,
+   0,
+   55
+  ],
+  "back/anemone1": [
+   170,
+   110,
+   0,
+   55
+  ],
+  "back/anemone2": [
+   170,
+   110,
+   0,
+   55
+  ],
+  "back/rock0": [
+   280,
+   190,
+   0,
+   95
+  ],
+  "back/rock1": [
+   280,
+   190,
+   0,
+   95
+  ],
+  "back/rock2": [
+   280,
+   190,
+   0,
+   95
+  ],
+  "back/spire0": [
+   360,
+   900,
+   0,
+   450
+  ],
+  "back/spire1": [
+   360,
+   900,
+   0,
+   450
+  ],
+  "back/spire2": [
+   360,
+   900,
+   0,
+   450
+  ],
+  "back/cloud0": [
+   640,
+   300,
+   0,
+   150
+  ],
+  "back/cloud1": [
+   640,
+   300,
+   0,
+   150
+  ],
+  "back/cloud2": [
+   640,
+   300,
+   0,
+   150
+  ],
+  "back/coast0": [
+   1100,
+   260,
+   0,
+   130
+  ],
+  "back/coast1": [
+   1100,
+   260,
+   0,
+   130
+  ]
+ },
+ "skills": [
+  {
+   "key": "scales",
+   "name": "Scales",
+   "color": "#4fe07a",
+   "emblem": "target",
+   "blurb": "Survive",
+   "nodes": [
+    {
+     "id": "camouflage",
+     "name": "Camouflage",
+     "row": 0,
+     "col": 0,
+     "needs": [],
+     "icon": "eye",
+     "desc": "Hunters notice you 35% later",
+     "mods": {
+      "notice": 0.65
+     }
+    },
+    {
+     "id": "toughSkin",
+     "name": "Tough Skin",
+     "row": 1,
+     "col": -1,
+     "needs": [
+      "camouflage"
+     ],
+     "icon": "shield",
+     "desc": "Stings and pinches stun you half as long",
+     "mods": {
+      "stun": 0.5
+     }
+    },
+    {
+     "id": "inkCloud",
+     "name": "Ink Cloud",
+     "row": 1,
+     "col": 1,
+     "needs": [
+      "camouflage"
+     ],
+     "icon": "cloud",
+     "desc": "When a hunter starts to chase you, a puff of ink makes it lose you (every 10 s)",
+     "mods": {
+      "ink": true
+     }
+    },
+    {
+     "id": "oysterProof",
+     "name": "Oyster Proof",
+     "row": 2,
+     "col": -1,
+     "needs": [
+      "toughSkin"
+     ],
+     "icon": "shell",
+     "desc": "Oysters can't catch you, whatever your size",
+     "mods": {
+      "oysterProof": true
+     }
+    },
+    {
+     "id": "spines",
+     "name": "Spines",
+     "row": 2,
+     "col": 0,
+     "needs": [
+      "toughSkin",
+      "inkCloud"
+     ],
+     "icon": "spikes",
+     "desc": "Once per level, a bite on you gets spat out",
+     "mods": {
+      "shields": 1
+     }
+    },
+    {
+     "id": "mimic",
+     "name": "Mimic",
+     "row": 2,
+     "col": 1,
+     "needs": [
+      "inkCloud"
+     ],
+     "icon": "rock",
+     "desc": "Hunters ignore you while you hold still",
+     "mods": {
+      "mimic": true
+     }
+    },
+    {
+     "id": "slippery",
+     "name": "Slippery",
+     "row": 3,
+     "col": -1,
+     "needs": [
+      "oysterProof",
+      "spines"
+     ],
+     "icon": "drop",
+     "desc": "Hunters give up 40% sooner",
+     "mods": {
+      "chase": 0.6
+     }
+    },
+    {
+     "id": "shellUp",
+     "name": "Shell Up",
+     "row": 3,
+     "col": 1,
+     "needs": [
+      "spines",
+      "mimic"
+     ],
+     "icon": "bubble",
+     "desc": "Start every level with one more shield",
+     "mods": {
+      "shields": 1
+     }
+    },
+    {
+     "id": "regrow",
+     "name": "Regrow",
+     "row": 4,
+     "col": -1,
+     "needs": [
+      "slippery"
+     ],
+     "icon": "regrow",
+     "desc": "A used shield grows back after 45 s",
+     "mods": {
+      "regrow": 45
+     }
+    },
+    {
+     "id": "secondWind",
+     "name": "Second Wind",
+     "row": 4,
+     "col": 0,
+     "needs": [
+      "slippery",
+      "shellUp"
+     ],
+     "icon": "heart",
+     "desc": "Once per world, survive being eaten",
+     "mods": {
+      "secondWind": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "jaws",
+   "name": "Jaws",
+   "color": "#ff5a4a",
+   "emblem": "skull",
+   "blurb": "Hunt",
+   "nodes": [
+    {
+     "id": "bigMouth",
+     "name": "Big Mouth",
+     "row": 0,
+     "col": 0,
+     "needs": [],
+     "icon": "mouth",
+     "desc": "Bite from 20% further away",
+     "mods": {
+      "reach": 1.2
+     }
+    },
+    {
+     "id": "glutton",
+     "name": "Glutton",
+     "row": 1,
+     "col": -1,
+     "needs": [
+      "bigMouth"
+     ],
+     "icon": "bowl",
+     "desc": "+25% growth from every bite",
+     "mods": {
+      "growth": 1.25
+     }
+    },
+    {
+     "id": "pearlDiver",
+     "name": "Pearl Diver",
+     "row": 1,
+     "col": 1,
+     "needs": [
+      "bigMouth"
+     ],
+     "icon": "pearl",
+     "desc": "Oysters stay open 60% longer, and pearls count double",
+     "mods": {
+      "oysterOpen": 1.6,
+      "pearlMul": 2
+     }
+    },
+    {
+     "id": "frenzy",
+     "name": "Frenzy",
+     "row": 2,
+     "col": -1,
+     "needs": [
+      "glutton"
+     ],
+     "icon": "star",
+     "desc": "Combos last 1 s longer and go up to x12",
+     "mods": {
+      "comboGap": 1,
+      "comboMax": 4
+     }
+    },
+    {
+     "id": "sharpTeeth",
+     "name": "Sharp Teeth",
+     "row": 2,
+     "col": 0,
+     "needs": [
+      "glutton",
+      "pearlDiver"
+     ],
+     "icon": "tooth",
+     "desc": "+1 damage on every bite on an apex",
+     "mods": {
+      "apexDamage": 1
+     }
+    },
+    {
+     "id": "magnet",
+     "name": "Magnet",
+     "row": 2,
+     "col": 1,
+     "needs": [
+      "pearlDiver"
+     ],
+     "icon": "magnet",
+     "desc": "Pearls, power-ups and shards are pulled towards you",
+     "mods": {
+      "magnet": true
+     }
+    },
+    {
+     "id": "ironJaw",
+     "name": "Iron Jaw",
+     "row": 3,
+     "col": -1,
+     "needs": [
+      "frenzy",
+      "sharpTeeth"
+     ],
+     "icon": "jaw",
+     "desc": "Spiny fish don't sting, and puffed-up puffers are still food",
+     "mods": {
+      "ironJaw": true
+     }
+    },
+    {
+     "id": "shardSense",
+     "name": "Shard Sense",
+     "row": 3,
+     "col": 1,
+     "needs": [
+      "sharpTeeth",
+      "magnet"
+     ],
+     "icon": "compass",
+     "desc": "An arrow at the edge of the screen points to the level's shard",
+     "mods": {
+      "shardSense": true
+     }
+    },
+    {
+     "id": "treasureNose",
+     "name": "Treasure Nose",
+     "row": 4,
+     "col": 1,
+     "needs": [
+      "shardSense"
+     ],
+     "icon": "gem",
+     "desc": "Rare fish show up 2.5x as often",
+     "mods": {
+      "variants": 2.5
+     }
+    },
+    {
+     "id": "gulp",
+     "name": "Gulp",
+     "row": 4,
+     "col": 0,
+     "needs": [
+      "ironJaw",
+      "shardSense"
+     ],
+     "icon": "gulp",
+     "desc": "Once per level, swallow a fish one size bigger than you",
+     "mods": {
+      "gulps": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "fins",
+   "name": "Fins",
+   "color": "#ffd23b",
+   "emblem": "bolt",
+   "blurb": "Speed",
+   "nodes": [
+    {
+     "id": "fastFins",
+     "name": "Fast Fins",
+     "row": 0,
+     "col": 0,
+     "needs": [],
+     "icon": "fin",
+     "desc": "+12% swim speed",
+     "mods": {
+      "speed": 1.12
+     }
+    },
+    {
+     "id": "quickCharge",
+     "name": "Quick Charge",
+     "row": 1,
+     "col": -1,
+     "needs": [
+      "fastFins"
+     ],
+     "icon": "gauge",
+     "desc": "Boost recharges 30% faster",
+     "mods": {
+      "boostRecharge": 0.7
+     }
+    },
+    {
+     "id": "slipstream",
+     "name": "Slipstream",
+     "row": 1,
+     "col": 1,
+     "needs": [
+      "fastFins"
+     ],
+     "icon": "wind",
+     "desc": "Boosts are 25% faster",
+     "mods": {
+      "boostSpeed": 1.25
+     }
+    },
+    {
+     "id": "doubleDash",
+     "name": "Double Dash",
+     "row": 2,
+     "col": -1,
+     "needs": [
+      "quickCharge"
+     ],
+     "icon": "double",
+     "desc": "Hold two boost charges",
+     "mods": {
+      "boostCharges": 1
+     }
+    },
+    {
+     "id": "longBoost",
+     "name": "Long Boost",
+     "row": 2,
+     "col": 0,
+     "needs": [
+      "quickCharge",
+      "slipstream"
+     ],
+     "icon": "arrow",
+     "desc": "Boosts last 60% longer",
+     "mods": {
+      "boostTime": 1.6
+     }
+    },
+    {
+     "id": "wake",
+     "name": "Wake",
+     "row": 2,
+     "col": 1,
+     "needs": [
+      "slipstream"
+     ],
+     "icon": "wave",
+     "desc": "Boosting past a fish knocks it out for a moment",
+     "mods": {
+      "wake": true
+     }
+    },
+    {
+     "id": "afterburn",
+     "name": "Afterburn",
+     "row": 3,
+     "col": -1,
+     "needs": [
+      "doubleDash",
+      "longBoost"
+     ],
+     "icon": "flame",
+     "desc": "Each bite during a boost gives back a third of the charge",
+     "mods": {
+      "refund": 0.35
+     }
+    },
+    {
+     "id": "ghostFin",
+     "name": "Ghost Fin",
+     "row": 3,
+     "col": 1,
+     "needs": [
+      "longBoost",
+      "wake"
+     ],
+     "icon": "ghost",
+     "desc": "For 2 s after a boost, hunters can't see you",
+     "mods": {
+      "ghostFin": true
+     }
+    },
+    {
+     "id": "jetStream",
+     "name": "Jet Stream",
+     "row": 4,
+     "col": -1,
+     "needs": [
+      "afterburn"
+     ],
+     "icon": "jet",
+     "desc": "+15% swim speed",
+     "mods": {
+      "speed": 1.15
+     }
+    },
+    {
+     "id": "torpedo",
+     "name": "Torpedo",
+     "row": 4,
+     "col": 0,
+     "needs": [
+      "afterburn",
+      "ghostFin"
+     ],
+     "icon": "torpedo",
+     "desc": "While boosting you can eat fish your own size",
+     "mods": {
+      "torpedo": true
+     }
+    }
+   ]
+  }
+ ],
+ "rowCost": [
+  1,
+  1,
+  2,
+  3,
+  4
+ ],
+ "combos": [
+  {
+   "key": "frenzyFuel",
+   "name": "Feeding Frenzy",
+   "needs": [
+    "quickCharge",
+    "frenzy"
+   ],
+   "desc": "Every x5 combo refills your boost"
+  },
+  {
+   "key": "ghost",
+   "name": "Ghost",
+   "needs": [
+    "fastFins",
+    "camouflage"
+   ],
+   "desc": "While boosting, hunters lose track of you"
+  },
+  {
+   "key": "sharkSkin",
+   "name": "Shark Skin",
+   "needs": [
+    "glutton",
+    "toughSkin"
+   ],
+   "desc": "Spiny fish never sting you and give x3 growth"
+  },
+  {
+   "key": "hoarder",
+   "name": "Hoarder",
+   "needs": [
+    "treasureNose",
+    "spines"
+   ],
+   "desc": "Eating a golden fish regrows a used shield"
+  }
+ ],
+ "classes": [
+  {
+   "key": "shark",
+   "name": "Shark",
+   "desc": "An all-rounder with a bigger bite",
+   "mods": {
+    "reach": 1.12
+   },
+   "free": null,
+   "unlock": null,
+   "shape": "torpedo"
+  },
+  {
+   "key": "barracuda",
+   "name": "Barracuda",
+   "desc": "+20% speed and a quicker boost, but a smaller bite",
+   "mods": {
+    "speed": 1.2,
+    "boostRecharge": 0.8,
+    "reach": 0.85
+   },
+   "free": "fastFins",
+   "unlock": {
+    "level": 3,
+    "text": "Reach level 3"
+   },
+   "shape": "torpedo"
+  },
+  {
+   "key": "orca",
+   "name": "Orca",
+   "desc": "Tough: survives one bite per level, but 13% slower",
+   "mods": {
+    "speed": 0.87,
+    "shields": 1
+   },
+   "free": "camouflage",
+   "unlock": {
+    "apex": true,
+    "text": "Beat the reef's apex"
+   },
+   "shape": "orca"
+  },
+  {
+   "key": "swordfish",
+   "name": "Swordfish",
+   "desc": "Spear: eats fish its own size while boosting. The fastest boost, but a slow recharge",
+   "mods": {
+    "boostSpeed": 1.3,
+    "boostRecharge": 1.35,
+    "torpedo": true
+   },
+   "free": null,
+   "unlock": {
+    "portal": true,
+    "text": "Open a portal"
+   },
+   "shape": "torpedo"
+  }
+ ],
+ "apex": {
+  "headShare": 0.6,
+  "inv": 0.6,
+  "bitePoints": 150,
+  "boostDamage": 2,
+  "bonus": 3000,
+  "view": 1.15,
+  "toughness": 0.5,
+  "key": "moray",
+  "name": "The Giant Moray",
+  "short": "Moray",
+  "size": 4.2,
+  "hp": 6,
+  "lunge": 2.6,
+  "tell": 0.9,
+  "lair": true,
+  "touch": 0.085,
+  "phases": [
+   [
+    "ambush"
+   ],
+   [
+    "ambush",
+    "double"
+   ]
+  ],
+  "intro": "You swam into MY wreck? Bold little snack.",
+  "rage": "OW! Right, no more hiding.",
+  "defeat": "Fine... the wreck is yours."
+ },
+ "oyster": {
+  "perLevel": 2,
+  "closed": 3,
+  "open": 2.5,
+  "tell": 0.6,
+  "snap": 0.4,
+  "regrow": 15,
+  "white": 500,
+  "black": 2500,
+  "blackChance": 0.2,
+  "blackPearls": 3,
+  "catchTier": 1,
+  "pinch": 0.6,
+  "size": 170
+ },
+ "pickups": {
+  "every": 20,
+  "life": 12,
+  "fall": 70,
+  "kinds": {
+   "shock": {
+    "name": "Shock",
+    "w": 1,
+    "time": 3,
+    "range": 900,
+    "symbol": "⚡",
+    "color": "#ffb000",
+    "desc": "fish near you go limp"
+   },
+   "shrink": {
+    "name": "Shrink",
+    "w": 1,
+    "time": 6,
+    "symbol": "▼",
+    "color": "#b36bff",
+    "desc": "fish one size bigger than you shrink into food"
+   },
+   "rush": {
+    "name": "Rush",
+    "w": 1,
+    "time": 6,
+    "speed": 1.5,
+    "symbol": "»",
+    "color": "#1fb5ff",
+    "desc": "swim 50% faster"
+   },
+   "shield": {
+    "name": "Bubble Shield",
+    "w": 0.8,
+    "symbol": "◎",
+    "color": "#2ec98a",
+    "desc": "survive the next bite"
+   },
+   "life": {
+    "name": "Extra Life",
+    "w": 0.3,
+    "solo": true,
+    "max": 2,
+    "symbol": "♥",
+    "color": "#ff4f7b",
+    "desc": "come back where you are when you're eaten"
+   }
+  }
+ },
+ "extras": {
+  "mine": {
+   "count": 8,
+   "r": 48,
+   "blast": 330
+  },
+  "current": {
+   "count": 4,
+   "speed": 260
+  },
+  "rock": {
+   "every": [
+    3.5,
+    7
+   ],
+   "warn": 1,
+   "speed": 800,
+   "stun": 1.2,
+   "lose": 6
+  },
+  "dark": {
+   "base": 240,
+   "max": 900,
+   "gain": 70,
+   "fade": 9,
+   "plankton": 34
+  },
+  "leap": {
+   "from": 220,
+   "boost": 1.5,
+   "min": 880,
+   "max": 1300,
+   "gravity": 1500
+  },
+  "bugs": {
+   "count": 7,
+   "points": 40
+  },
+  "bird": {
+   "warn": 1,
+   "speed": 950,
+   "every": [
+    3.5,
+    7
+   ]
+  },
+  "suck": {
+   "time": 1.1,
+   "recharge": 6,
+   "range": 260,
+   "pull": 900
+  },
+  "bad": {
+   "share": 0.1,
+   "time": 4
+  },
+  "grow": {
+   "first": 25,
+   "every": 50,
+   "big": 12,
+   "fish": {
+    "key": "growfish",
+    "name": "Grow Fish",
+    "shape": "round",
+    "body": 16736192,
+    "belly": 16773792,
+    "fin": 3530952,
+    "speed": 70,
+    "behavior": "skittish",
+    "weight": 0
+   }
+  },
+  "after": {
+   "1": "feast",
+   "3": "race"
+  },
+  "feast": {
+   "time": 25,
+   "population": 36,
+   "perFish": 25
+  },
+  "race": {
+   "time": 12,
+   "add": 2.5,
+   "gates": 10,
+   "spacing": 620,
+   "r": 130,
+   "points": 150,
+   "perSecond": 120
+  }
+ },
+ "growFish": {
+  "key": "growfish",
+  "name": "Grow Fish",
+  "shape": "round",
+  "body": 16736192,
+  "belly": 16773792,
+  "fin": 3530952,
+  "speed": 70,
+  "behavior": "skittish",
+  "weight": 0,
+  "rank": 0,
+  "group": null,
+  "puffBy": 0
+ },
+ "shards": {
+  "wreckFrom": 0.4,
+  "points": 1000,
+  "keep": {
+   "base": 1,
+   "pearls": 10,
+   "max": 3
+  },
+  "worldHue": 0.12
+ },
+ "pearlsPerPoint": 5,
+ "shardsPerZone": 5,
+ "worldY": 4200,
  "fish": [
   {
    "key": "minnow",
@@ -396,19 +1472,19 @@
   "golden": {
    "name": "Golden",
    "points": 5,
-   "desc": "worth ×5 points"
+   "desc": "worth x5 points"
   },
   "spiny": {
    "name": "Spiny",
    "growth": 2,
    "stun": 0.7,
-   "desc": "stings when you bite it, but gives ×2 growth"
+   "desc": "stings when you bite it, but gives x2 growth"
   },
   "speedy": {
    "name": "Speedy",
    "points": 2,
    "speed": 1.8,
-   "desc": "fast and jumpy, worth ×2 points"
+   "desc": "fast and jumpy, worth x2 points"
   },
   "giant": {
    "name": "Giant",

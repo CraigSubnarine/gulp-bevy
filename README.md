@@ -2,11 +2,11 @@
 
 A rebuild of Gulp! on the Bevy engine: browser first, then Android, then Steam.
 
-**Now:** the Sunny Reef from size 1 to size 12: the 25 reef fish, eating and growing, the camera pulling back,
-depth warnings and hunters, floating rocks, touch and keyboard.
+**Now:** the whole Sunny Reef, size 1 to 12: the reef fish, the wreck and five shards, oysters, power-ups, mines,
+currents, falling rocks, insects and the seabird, the two bonus rounds, the Giant Moray, skills and the four
+starters, over a layered reef backdrop. Drag, mouse or keyboard (Space boost, E suck, K skills, P pause).
 
-**Next:** shards and the wreck, jellyfish, oysters, power-ups, extras, bonus rounds, the Giant Moray, skills and
-the starters.
+**Not in yet:** the other seas (and their jellyfish), sound, the leaderboard and playing online.
 
 The game being rebuilt is [threejs-gulp](https://github.com/CraigSubnarine/threejs-gulp) at commit `7f7dfb3`.
 
@@ -20,11 +20,11 @@ The game being rebuilt is [threejs-gulp](https://github.com/CraigSubnarine/three
 
 ## Test
 
-    cargo test --release      # the rules, and a bot that plays from size 1 to 12 with no window
+    cargo test --release      # the rules, and a bot that plays the reef with no window
 
 The numbers in `data/reef.json` come from today's game (`tools/export-art.js`).
 
 ## Art
 
-The fish and rocks in `assets/` were saved from today's game by `tools/export-art.js`.
+The pictures in `assets/` were saved from today's game by `tools/export-art.js`.
 To use your own picture for a fish, see [my-art/README.md](my-art/README.md).

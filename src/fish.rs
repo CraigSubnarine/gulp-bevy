@@ -1,7 +1,6 @@
 // Fish pictures: loading them, bending them to swim, turning them round.
 use bevy::{
     asset::RenderAssetUsages,
-    image::{CompressedImageFormats, ImageSampler, ImageType},
     mesh::{Indices, PrimitiveTopology},
     platform::collections::HashMap,
     prelude::*,
@@ -12,21 +11,10 @@ use bevy::{
 };
 use std::f32::consts::{FRAC_PI_2, PI};
 
-use crate::game::{Phase, Rules, Run};
-
-include!(concat!(env!("OUT_DIR"), "/art.rs"));
-
-fn decode(images: &mut Assets<Image>, name: &str, bytes: &[u8]) -> Handle<Image> {
-    let kind = ImageType::Extension(if name.ends_with(".webp") { "webp" } else { "png" });
-    let image = Image::from_buffer(bytes, kind, CompressedImageFormats::NONE, true, ImageSampler::linear(), RenderAssetUsages::default());
-    images.add(image.unwrap_or_else(|e| panic!("{name} is not a picture the game can read: {e}")))
-}
-
-/// A picture built into the game, by its path under assets/.
-pub fn picture(images: &mut Assets<Image>, path: &str) -> Handle<Image> {
-    let (name, bytes) = ART.iter().find(|(name, _)| *name == path).unwrap_or_else(|| panic!("no picture {path}"));
-    decode(images, name, bytes)
-}
+use crate::{
+    art::Pictures,
+    game::{Phase, Rules, Run},
+};
 
 /// A picture's width and height in body lengths.
 pub const BOX: f32 = 1.7;
@@ -70,9 +58,11 @@ pub struct Swimmer {
     pub turn_rate: f32,
     /// Faces where it is told to, not where it happens to be drifting.
     pub steered: bool,
+    /// Rolled on its side (knocked out).
+    pub limp: bool,
     /// Rim width in body lengths (0: none) and colour.
     pub rim: (f32, LinearRgba),
-    /// 0 plain, 1 golden.
+    /// 0 plain, 1 golden, 2 a dizzy fish.
     pub tint: f32,
     wag: f32,
     yaw: f32,
@@ -88,13 +78,13 @@ pub struct Art {
     strip: Handle<Mesh>,
 }
 
-// A square cut into upright slices, so the shader has corners to move.
-fn strip() -> Mesh {
+/// A rectangle cut into upright slices, so the shader has corners to move.
+pub fn strip(width: f32, height: f32) -> Mesh {
     let (mut positions, mut uvs, mut triangles) = (Vec::new(), Vec::new(), Vec::new());
     for i in 0..=SLICES {
         let u = i as f32 / SLICES as f32;
-        let x = (u - 0.5) * BOX;
-        positions.extend([[x, BOX / 2.0, 0.0], [x, -BOX / 2.0, 0.0]]);
+        let x = (u - 0.5) * width;
+        positions.extend([[x, height / 2.0, 0.0], [x, -height / 2.0, 0.0]]);
         uvs.extend([[u, 0.0], [u, 1.0]]);
         if i < SLICES {
             let k = i * 2;
@@ -107,25 +97,33 @@ fn strip() -> Mesh {
         .with_inserted_indices(Indices::U32(triangles))
 }
 
-pub fn load(mut commands: Commands, rules: Res<Rules>, mut images: ResMut<Assets<Image>>, mut meshes: ResMut<Assets<Mesh>>) {
+impl FishMaterial {
+    pub fn new(picture: Handle<Image>) -> Self {
+        FishMaterial { look: Look::default(), picture }
+    }
+    /// The body wave of a long serpent: biggest in the middle, head and tail tip steadier.
+    pub fn slither(&mut self, picture: Handle<Image>, amount: f32, phase: f32, flash: f32) {
+        self.look = Look { swim: Vec4::new(amount, phase, 0.0, 3.0), rim: Vec4::new(1.0, 0.0, 0.0, flash) };
+        self.picture = picture;
+    }
+}
+
+pub fn load(mut commands: Commands, rules: Res<Rules>, pictures: Res<Pictures>, mut meshes: ResMut<Assets<Mesh>>) {
     let mut views = HashMap::default();
     let mut spikes = HashMap::default();
-    let keys = std::iter::once("class-shark").chain(rules.0.fish.iter().map(|f| f.key.as_str()));
+    let fish = rules.0.fish.iter().chain([&rules.0.grow_fish]).map(|f| f.key.clone());
+    let keys = fish.chain(rules.0.classes.iter().map(|c| format!("class-{}", c.key)));
     for key in keys {
-        let own = MY_ART.iter().find(|(name, _)| name.strip_suffix(".png") == Some(key));
-        let list = match own {
-            Some((name, bytes)) => vec![decode(&mut images, name, bytes)],
-            None => std::iter::once(format!("fish/{key}.png"))
-                .chain((1..=TURNS).map(|s| format!("fish/{key}.turn{s}.webp")))
-                .map(|path| picture(&mut images, &path))
-                .collect(),
-        };
-        views.insert(key.to_string(), list);
+        let mut list = vec![pictures.get(&format!("fish/{key}"))];
+        if !pictures.own(&key) {
+            list.extend((1..=TURNS).map(|s| pictures.get(&format!("fish/{key}.turn{s}"))));
+        }
+        views.insert(key, list);
     }
-    for f in &rules.0.fish {
-        spikes.entry(f.shape.clone()).or_insert_with(|| picture(&mut images, &format!("spikes/{}.png", f.shape)));
+    for f in rules.0.fish.iter().chain([&rules.0.grow_fish]) {
+        spikes.entry(f.shape.clone()).or_insert_with(|| pictures.get(&format!("spikes/{}", f.shape)));
     }
-    commands.insert_resource(Art { views, spikes, strip: meshes.add(strip()) });
+    commands.insert_resource(Art { views, spikes, strip: meshes.add(strip(BOX, BOX)) });
 }
 
 /// A new fish picture, facing `face`, ready to be given its part in the game.
@@ -138,20 +136,20 @@ pub fn spawn<'a>(
     length: f32,
     face: f32,
 ) -> EntityCommands<'a> {
-    let material = materials.add(FishMaterial { look: Look::default(), picture: art.views[key][0].clone() });
+    let material = materials.add(FishMaterial::new(art.views[key][0].clone()));
     let yaw = if face > 0.0 { 0.0 } else { PI };
     commands.spawn((
         Mesh2d(art.strip.clone()),
         MeshMaterial2d(material),
         Transform::from_translation(at).with_scale(Vec3::new(length * face, length, 1.0)),
-        Swimmer { velocity: Vec2::ZERO, length, face, turn_rate: 6.5, steered: false, rim: (0.0, LinearRgba::WHITE), tint: 0.0, wag: 1.0, yaw, pitch: 0.0, phase: at.x },
+        Swimmer { velocity: Vec2::ZERO, length, face, turn_rate: 6.5, steered: false, rim: (0.0, LinearRgba::WHITE), tint: 0.0, limp: false, wag: 1.0, yaw, pitch: 0.0, phase: at.x },
         Fins(key.to_string()),
         Visibility::default(),
     ))
 }
 
 #[derive(Component)]
-pub struct Fins(String);
+pub struct Fins(pub String);
 
 // Which way each fish faces, how it tips, and where its tail is in the stroke.
 pub fn pose(
@@ -161,7 +159,7 @@ pub fn pose(
     mut materials: ResMut<Assets<FishMaterial>>,
     mut fish: Query<(&mut Swimmer, &Fins, &mut Transform, &MeshMaterial2d<FishMaterial>)>,
 ) {
-    if run.phase == Phase::Paused {
+    if matches!(run.phase, Phase::Paused | Phase::Tree | Phase::Pick) {
         return;
     }
     let dt = time.delta_secs().min(0.05);
@@ -191,6 +189,9 @@ pub fn pose(
         let size = f.length * 1.14;
         transform.scale = Vec3::new(size * side * squash, size, 1.0);
         transform.rotation = Quat::from_rotation_z(f.pitch * side);
+        if f.limp {
+            transform.scale.y *= -0.55;
+        }
         if let Some(mut m) = materials.get_mut(&material.0) {
             let rim = f.rim.1;
             m.look = Look {

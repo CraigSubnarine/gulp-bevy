@@ -2,10 +2,11 @@
 
 A rebuild of Gulp! on the Bevy engine: browser first, then Android, then Steam.
 
-**Now:** the trial run. One fish that bends as it swims, the joystick, rocks, and a frame-rate readout,
-to measure download size and speed on a phone.
+**Now:** the Sunny Reef from size 1 to size 12: the 25 reef fish, eating and growing, the camera pulling back,
+depth warnings and hunters, floating rocks, touch and keyboard.
 
-**Next:** the Sunny Reef from size 1 to size 12.
+**Next:** shards and the wreck, jellyfish, oysters, power-ups, extras, bonus rounds, the Giant Moray, skills and
+the starters.
 
 The game being rebuilt is [threejs-gulp](https://github.com/CraigSubnarine/threejs-gulp) at commit `7f7dfb3`.
 
@@ -16,6 +17,12 @@ The game being rebuilt is [threejs-gulp](https://github.com/CraigSubnarine/three
     tools/build-web.sh        # result in dist/; serve that folder to play
 
 `wasm-opt` (from binaryen) is used if it is installed, and makes the download much smaller.
+
+## Test
+
+    cargo test --release      # the rules, and a bot that plays from size 1 to 12 with no window
+
+The numbers in `data/reef.json` come from today's game (`tools/export-art.js`).
 
 ## Art
 

@@ -1,17 +1,27 @@
-// Any PNG dropped into my-art/ is built into the game and replaces the art of the same name.
+// Builds the pictures into the game, so it loads in one go. A PNG dropped into my-art/ replaces the fish of
+// the same name.
 use std::{env, fs, path::Path};
 
 fn main() {
     println!("cargo:rerun-if-changed=my-art");
-    let dir = Path::new(&env::var("CARGO_MANIFEST_DIR").unwrap()).join("my-art");
-    let mut list = String::from("pub const MY_ART: &[(&str, &[u8])] = &[\n");
-    for entry in fs::read_dir(&dir).into_iter().flatten().flatten() {
-        let path = entry.path();
-        if path.extension().is_some_and(|e| e == "png") {
-            let name = path.file_stem().unwrap().to_string_lossy().into_owned();
-            list += &format!("    ({name:?}, include_bytes!({path:?})),\n");
-        }
-    }
-    list += "];\n";
-    fs::write(Path::new(&env::var("OUT_DIR").unwrap()).join("my_art.rs"), list).unwrap();
+    println!("cargo:rerun-if-changed=assets");
+    let root = env::var("CARGO_MANIFEST_DIR").unwrap();
+    let root = Path::new(&root);
+    let pictures = |dir: &str, prefix: &str| {
+        let mut list: Vec<_> = fs::read_dir(root.join(dir))
+            .into_iter()
+            .flatten()
+            .flatten()
+            .map(|e| e.path())
+            .filter(|p| p.extension().is_some_and(|e| e == "png" || e == "webp"))
+            .collect();
+        list.sort();
+        list.iter().map(|p| format!("    ({:?}, include_bytes!({p:?})),\n", format!("{prefix}{}", p.file_name().unwrap().to_string_lossy()))).collect::<String>()
+    };
+    let art: String = ["fish", "rocks", "spikes"].iter().map(|d| pictures(&format!("assets/{d}"), &format!("{d}/"))).collect();
+    let list = format!(
+        "pub const ART: &[(&str, &[u8])] = &[\n{art}];\npub const MY_ART: &[(&str, &[u8])] = &[\n{}];\n",
+        pictures("my-art", "")
+    );
+    fs::write(Path::new(&env::var("OUT_DIR").unwrap()).join("art.rs"), list).unwrap();
 }

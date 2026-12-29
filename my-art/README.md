@@ -5,6 +5,7 @@ Drop a PNG here with the same name as a fish and build the game again: it replac
 | File | Replaces |
 | --- | --- |
 | `class-shark.png` | the fish you play |
+| `minnow.png`, `goby.png`, `trevally.png` ... | that reef fish (the names are the `key` entries in `data/reef.json`) |
 
 The fish faces **right**, on a see-through background, in a square picture. In the original art the body
 is a little under 60% of the picture's width, which leaves room for fins. 512 x 512 is plenty.

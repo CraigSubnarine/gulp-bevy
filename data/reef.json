@@ -1,0 +1,419 @@
+{
+ "fish": [
+  {
+   "key": "minnow",
+   "name": "Minnow",
+   "rank": 0,
+   "shape": "oval",
+   "behavior": "school",
+   "speed": 130,
+   "weight": 3,
+   "fin": 8372463,
+   "group": [
+    4,
+    7
+   ],
+   "puffBy": 0
+  },
+  {
+   "key": "goby",
+   "name": "Goby",
+   "rank": 0,
+   "shape": "oval",
+   "behavior": "skittish",
+   "speed": 100,
+   "weight": 1.5,
+   "fin": 11569232,
+   "group": null,
+   "puffBy": 0
+  },
+  {
+   "key": "butterfly",
+   "name": "Butterflyfish",
+   "rank": 1,
+   "shape": "disc",
+   "behavior": "skittish",
+   "speed": 110,
+   "weight": 2.2,
+   "fin": 16756736,
+   "group": null,
+   "puffBy": 0
+  },
+  {
+   "key": "damsel",
+   "name": "Damselfish",
+   "rank": 1,
+   "shape": "oval",
+   "behavior": "school",
+   "speed": 140,
+   "weight": 1.6,
+   "fin": 2085375,
+   "group": [
+    2,
+    4
+   ],
+   "puffBy": 0
+  },
+  {
+   "key": "puffer",
+   "name": "Pufferfish",
+   "rank": 1,
+   "shape": "round",
+   "behavior": "puff",
+   "speed": 70,
+   "weight": 0.8,
+   "fin": 13670944,
+   "group": null,
+   "puffBy": 2
+  },
+  {
+   "key": "parrot",
+   "name": "Parrotfish",
+   "rank": 2,
+   "shape": "oval",
+   "behavior": "skittish",
+   "speed": 140,
+   "weight": 1.6,
+   "fin": 16740272,
+   "group": null,
+   "puffBy": 0
+  },
+  {
+   "key": "trigger",
+   "name": "Triggerfish",
+   "rank": 2,
+   "shape": "disc",
+   "behavior": "hunter",
+   "speed": 120,
+   "weight": 0.9,
+   "fin": 16747069,
+   "group": null,
+   "puffBy": 0
+  },
+  {
+   "key": "grouper",
+   "name": "Grouper",
+   "rank": 3,
+   "shape": "fat",
+   "behavior": "hunter",
+   "speed": 90,
+   "weight": 1.2,
+   "fin": 7032616,
+   "group": null,
+   "puffBy": 0
+  },
+  {
+   "key": "snapper",
+   "name": "Snapper",
+   "rank": 3,
+   "shape": "oval",
+   "behavior": "cruise",
+   "speed": 120,
+   "weight": 1,
+   "fin": 16743004,
+   "group": [
+    1,
+    3
+   ],
+   "puffBy": 0
+  },
+  {
+   "key": "angel",
+   "name": "Angelfish",
+   "rank": 4,
+   "shape": "disc",
+   "behavior": "skittish",
+   "speed": 110,
+   "weight": 1.8,
+   "fin": 16765499,
+   "group": null,
+   "puffBy": 0
+  },
+  {
+   "key": "moray",
+   "name": "Moray Eel",
+   "rank": 4,
+   "shape": "eel",
+   "behavior": "hunter",
+   "speed": 120,
+   "weight": 1,
+   "fin": 3495453,
+   "group": null,
+   "puffBy": 0
+  },
+  {
+   "key": "wrasse",
+   "name": "Wrasse",
+   "rank": 5,
+   "shape": "fat",
+   "behavior": "cruise",
+   "speed": 100,
+   "weight": 1.5,
+   "fin": 2789254,
+   "group": null,
+   "puffBy": 0
+  },
+  {
+   "key": "jack",
+   "name": "Jack",
+   "rank": 5,
+   "shape": "oval",
+   "behavior": "school",
+   "speed": 170,
+   "weight": 1.6,
+   "fin": 15253568,
+   "group": [
+    2,
+    4
+   ],
+   "puffBy": 0
+  },
+  {
+   "key": "reefshark",
+   "name": "Reef Shark",
+   "rank": 6,
+   "shape": "torpedo",
+   "behavior": "hunter",
+   "speed": 140,
+   "weight": 1,
+   "fin": 5924464,
+   "group": null,
+   "puffBy": 0
+  },
+  {
+   "key": "tarpon",
+   "name": "Tarpon",
+   "rank": 6,
+   "shape": "oval",
+   "behavior": "skittish",
+   "speed": 150,
+   "weight": 1.6,
+   "fin": 9084075,
+   "group": null,
+   "puffBy": 0
+  },
+  {
+   "key": "goliath",
+   "name": "Goliath Grouper",
+   "rank": 7,
+   "shape": "fat",
+   "behavior": "hunter",
+   "speed": 80,
+   "weight": 1,
+   "fin": 5194280,
+   "group": null,
+   "puffBy": 0
+  },
+  {
+   "key": "bumphead",
+   "name": "Bumphead",
+   "rank": 7,
+   "shape": "fat",
+   "behavior": "cruise",
+   "speed": 90,
+   "weight": 1.4,
+   "fin": 4157258,
+   "group": [
+    2,
+    3
+   ],
+   "puffBy": 0
+  },
+  {
+   "key": "trevally",
+   "name": "Giant Trevally",
+   "rank": 8,
+   "shape": "oval",
+   "behavior": "hunter",
+   "speed": 160,
+   "weight": 1,
+   "fin": 3029572,
+   "group": null,
+   "puffBy": 0
+  },
+  {
+   "key": "humphead",
+   "name": "Humphead Wrasse",
+   "rank": 8,
+   "shape": "fat",
+   "behavior": "skittish",
+   "speed": 95,
+   "weight": 1.6,
+   "fin": 2060168,
+   "group": null,
+   "puffBy": 0
+  },
+  {
+   "key": "tiger",
+   "name": "Tiger Shark",
+   "rank": 9,
+   "shape": "torpedo",
+   "behavior": "hunter",
+   "speed": 130,
+   "weight": 1,
+   "fin": 6122058,
+   "group": null,
+   "puffBy": 0
+  },
+  {
+   "key": "sunfish",
+   "name": "Sunfish",
+   "rank": 9,
+   "shape": "disc",
+   "behavior": "cruise",
+   "speed": 60,
+   "weight": 1.4,
+   "fin": 8358548,
+   "group": null,
+   "puffBy": 0
+  },
+  {
+   "key": "whaleshark",
+   "name": "Whale Shark",
+   "rank": 10,
+   "shape": "torpedo",
+   "behavior": "cruise",
+   "speed": 70,
+   "weight": 1.3,
+   "fin": 2770274,
+   "group": null,
+   "puffBy": 0
+  },
+  {
+   "key": "sawfish",
+   "name": "Sawfish",
+   "rank": 10,
+   "shape": "eel",
+   "behavior": "hunter",
+   "speed": 120,
+   "weight": 1,
+   "fin": 8024156,
+   "group": null,
+   "puffBy": 0
+  },
+  {
+   "key": "bullshark",
+   "name": "Bull Shark",
+   "rank": 11,
+   "shape": "torpedo",
+   "behavior": "hunter",
+   "speed": 135,
+   "weight": 1.1,
+   "fin": 5661290,
+   "group": null,
+   "puffBy": 0
+  },
+  {
+   "key": "oarfish",
+   "name": "Oarfish",
+   "rank": 11,
+   "shape": "eel",
+   "behavior": "cruise",
+   "speed": 80,
+   "weight": 0.8,
+   "fin": 16731469,
+   "group": null,
+   "puffBy": 0
+  }
+ ],
+ "stage": {
+  "depth": 4200,
+  "start": 600,
+  "len": 46,
+  "grow": 1.17,
+  "sizes": 12,
+  "topRank": 11,
+  "safe": {
+   "base": 0.24,
+   "per": 0.072
+  },
+  "margin": 120,
+  "need": {
+   "base": 14,
+   "per": 2
+  },
+  "food": [
+   0,
+   3.4,
+   2.4,
+   1.3
+  ],
+  "foodShare": 0.4,
+  "deepHunters": 0.4,
+  "population": 34,
+  "jellies": 0.09,
+  "floating": 42,
+  "shardDepths": [
+   0.15,
+   0.32,
+   0.5,
+   0.68
+  ],
+  "view": {
+   "base": 1000,
+   "per": 4.6
+  }
+ },
+ "player": {
+  "speed": 380,
+  "turn": 7,
+  "safe": 2
+ },
+ "boost": {
+  "speed": 2.3,
+  "time": 0.55,
+  "recharge": 4
+ },
+ "tuning": {
+  "population": 26,
+  "spawnEvery": 0.35,
+  "edibleShare": 0.6,
+  "edibleSmall": 0.7,
+  "fleeRange": 260,
+  "chaseRange": 340,
+  "chaseTime": 4,
+  "chaseRest": 3,
+  "chaseSpeed": 0.78,
+  "harder": 0.025
+ },
+ "shapeR": {
+  "oval": 0.3,
+  "disc": 0.36,
+  "fat": 0.33,
+  "long": 0.2,
+  "round": 0.38,
+  "torpedo": 0.24,
+  "eel": 0.15,
+  "orca": 0.3,
+  "jelly": 0.34
+ },
+ "worldX": 6600,
+ "reach": 1.12,
+ "comboGap": 1.5,
+ "comboMax": 8,
+ "variantChance": 0.08,
+ "variants": {
+  "golden": {
+   "name": "Golden",
+   "points": 5,
+   "desc": "worth ×5 points"
+  },
+  "spiny": {
+   "name": "Spiny",
+   "growth": 2,
+   "stun": 0.7,
+   "desc": "stings when you bite it, but gives ×2 growth"
+  },
+  "speedy": {
+   "name": "Speedy",
+   "points": 2,
+   "speed": 1.8,
+   "desc": "fast and jumpy, worth ×2 points"
+  },
+  "giant": {
+   "name": "Giant",
+   "tier": 1,
+   "desc": "one size bigger than usual"
+  }
+ }
+}

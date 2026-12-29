@@ -52,6 +52,8 @@ pub struct Swimmer {
     pub velocity: Vec2,
     length: f32,
     face: f32,
+    turn_rate: f32, // how fast it comes round, radians a second
+    steered: bool,  // faces where it is told to, not where it happens to be drifting
     yaw: f32,
     pitch: f32,
     phase: f32,
@@ -113,7 +115,10 @@ pub fn load(
             .collect(),
     };
     let art = Art { views, strip: meshes.add(strip()) };
-    spawn(&mut commands, &art, &mut materials, Vec2::ZERO, LENGTH, 1.0).insert(Player { charge: 1.0, ..default() });
+    spawn(&mut commands, &art, &mut materials, Vec2::ZERO, LENGTH, 1.0)
+        .insert(Player { charge: 1.0, ..default() })
+        .entry::<Swimmer>()
+        .and_modify(|mut fish| (fish.turn_rate, fish.steered) = (11.0, true));
     commands.insert_resource(art);
 }
 
@@ -130,7 +135,7 @@ pub fn spawn<'a>(
         Mesh2d(art.strip.clone()),
         MeshMaterial2d(material),
         Transform::from_translation(at.extend(rim + length * 0.001)),
-        Swimmer { velocity: Vec2::ZERO, length, face: 1.0, yaw: 0.0, pitch: 0.0, phase: at.x, rim },
+        Swimmer { velocity: Vec2::ZERO, length, face: 1.0, turn_rate: 6.5, steered: false, yaw: 0.0, pitch: 0.0, phase: at.x, rim },
     ))
 }
 
@@ -174,6 +179,10 @@ pub fn swim_player(
     } else {
         me.charge = (me.charge + dt / BOOST_RECHARGE).min(1.0);
     }
+    // Turn the moment you steer the other way, without waiting for the fish to slow down.
+    if stick.x.abs() > 0.1 {
+        fish.face = stick.x.signum();
+    }
     let goal = stick * speed;
     let v = fish.velocity;
     fish.velocity = v + (goal - v) * (dt * turn).min(1.0);
@@ -213,11 +222,11 @@ pub fn pose(
 ) {
     let dt = time.delta_secs().min(0.05);
     for (mut f, mut transform, material) in &mut fish {
-        if f.velocity.x.abs() > 12.0 {
+        if !f.steered && f.velocity.x.abs() > 12.0 {
             f.face = f.velocity.x.signum();
         }
         let turn = if f.face > 0.0 { 0.0 } else { PI } - f.yaw;
-        f.yaw += turn.signum() * turn.abs().min(dt * 6.5);
+        f.yaw += turn.signum() * turn.abs().min(dt * f.turn_rate);
         let pitch = f.velocity.y.atan2(f.velocity.x.abs() + 20.0).clamp(-0.6, 0.6);
         f.pitch += (pitch - f.pitch) * (dt * 5.0).min(1.0);
         let speed = f.velocity.length();

@@ -3,7 +3,7 @@ mod controls;
 mod fish;
 mod sea;
 
-use bevy::{asset::AssetMetaCheck, camera::ScalingMode, prelude::*, sprite_render::Material2dPlugin};
+use bevy::{asset::AssetMetaCheck, camera::ScalingMode, prelude::*, sprite_render::Material2dPlugin, winit::WinitSettings};
 
 fn main() {
     App::new()
@@ -22,6 +22,8 @@ fn main() {
                 .set(AssetPlugin { meta_check: AssetMetaCheck::Never, ..default() }),
         )
         .add_plugins(Material2dPlugin::<fish::FishMaterial>::default())
+        // Draw every frame even before the page has the keyboard's attention.
+        .insert_resource(WinitSettings::continuous())
         .init_resource::<controls::Controls>()
         .add_systems(Startup, (setup_camera, sea::build, fish::load, controls::build))
         .add_systems(
